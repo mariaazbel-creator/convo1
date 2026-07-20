@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson · How Conversations Actually Work · Maria Azbel English</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --espresso:  #2A2520;
+  --gold:      #AF915B;
+  --olive:     #4A7C6A;
+  --warm-grey: #3A3228;
+  --mid-grey:  #3D3530;
+  --cream:     #F9F5F0;
+  --paper:     #FDFAF7;
+  --dark-bg:   #1A1410;
+  --rule:      rgba(42,37,32,0.12);
+  --serif:     'Cormorant Garamond', Georgia, serif;
+  --sans:      'Lato', sans-serif;
+  --max:       760px;
+  --react-bg:    rgba(175,145,91,0.09);
+  --react-border:rgba(175,145,91,0.3);
+  --ask-bg:      rgba(74,124,106,0.09);
+  --ask-border:  rgba(74,124,106,0.3);
+  --ok:  #3a7a5a;
+  --err: #8b3020;
+}
+html { scroll-behavior: smooth; }
+body { font-family: var(--sans); background: var(--paper); color: var(--espresso); font-size: 15px; line-height: 1.7; -webkit-font-smoothing: antialiased; min-height: 100vh; }
+.inner { max-width: var(--max); margin: 0 auto; padding: 0 32px; }
+
+/* TOPBAR */
+.topbar { background: var(--espresso); position: sticky; top: 0; z-index: 100; }
+.topbar .inner { display: flex; justify-content: space-between; align-items: center; padding: 13px 32px; }
+.topbar-brand { font-family: var(--serif); font-size: 16px; font-weight: 500; color: var(--cream); }
+.topbar-brand em { color: var(--gold); font-style: italic; }
+.topbar-right { display: flex; align-items: center; gap: 14px; }
+.lesson-badge { font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase; color: #8a8078; padding: 4px 10px; border: 1px solid rgba(107,98,88,0.3); border-radius: 20px; }
+.btn-print { padding: 6px 14px; font-family: var(--sans); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #8a8078; background: transparent; border: 1px solid rgba(107,98,88,0.3); border-radius: 6px; cursor: pointer; transition: all 0.2s; }
+.btn-print:hover { border-color: var(--gold); color: var(--cream); }
+
+/* HERO */
+.hero { background: var(--dark-bg); padding: 64px 0 52px; position: relative; overflow: hidden; }
+.hero::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 70% 40%, rgba(175,145,91,0.09) 0%, transparent 65%); pointer-events: none; }
+.hero-kicker { font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold); font-weight: 700; margin-bottom: 18px; display: flex; align-items: center; gap: 12px; }
+.hero-kicker::before { content:''; display:block; width:24px; height:1px; background:var(--gold); opacity:.7; }
+.hero h1 { font-family: var(--serif); font-size: clamp(34px,5vw,54px); font-weight: 500; line-height: 1.05; color: var(--cream); margin-bottom: 10px; }
+.hero h1 em { color: var(--gold); font-style: italic; }
+.hero-sub { font-size: 14px; color: #a89e92; margin-bottom: 30px; max-width: 420px; }
+.hero-formula { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.formula-badge { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 16px 18px; border-radius: 10px; border: 1px solid var(--react-border); background: var(--react-bg); min-width: 108px; }
+.formula-badge.ask { border-color: var(--ask-border); background: var(--ask-bg); }
+.formula-word { font-family: var(--serif); font-size: 22px; font-weight: 600; color: var(--gold); }
+.formula-badge.ask .formula-word { color: var(--olive); }
+.formula-hint { font-size: 9.5px; letter-spacing: 0.05em; color: #8a8078; text-align: center; line-height: 1.3; }
+.formula-arrow { color: #6a6058; font-size: 16px; }
+
+/* TABS */
+.tabs-wrap { background: var(--cream); border-bottom: 1px solid var(--rule); position: sticky; top: 47px; z-index: 90; }
+.tabs-nav { display: flex; overflow-x: auto; scrollbar-width: none; max-width: var(--max); margin: 0 auto; padding: 0 32px; }
+.tabs-nav::-webkit-scrollbar { display: none; }
+.tab-btn { flex-shrink: 0; padding: 15px 16px; font-family: var(--sans); font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--warm-grey); background: transparent; border: none; border-bottom: 2px solid transparent; cursor: pointer; transition: all 0.2s; white-space: nowrap; }
+.tab-btn:hover { color: var(--espresso); }
+.tab-btn.active { color: var(--espresso); border-bottom-color: var(--gold); }
+.tab-btn .tab-num { font-family: var(--serif); font-size: 13px; font-weight: 500; color: var(--gold); margin-right: 5px; }
+
+/* PANELS */
+.tab-panel { display: none; padding: 52px 0 80px; animation: panelIn 0.35s ease both; }
+.tab-panel.active { display: block; }
+@keyframes panelIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+
+/* TYPOGRAPHY */
+.sec-kicker { font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold); font-weight: 700; margin-bottom: 8px; }
+.sec-title { font-family: var(--serif); font-size: clamp(26px,4vw,38px); font-weight: 500; line-height: 1.1; color: var(--espresso); margin-bottom: 10px; }
+.sec-title em { color: var(--gold); font-style: italic; }
+.sec-desc { font-size: 14px; color: var(--warm-grey); font-weight: 400; line-height: 1.8; margin-bottom: 32px; }
+.sub-heading { font-family: var(--serif); font-size: 21px; font-weight: 500; color: var(--espresso); margin: 36px 0 16px; padding-bottom: 10px; border-bottom: 1px solid var(--rule); }
+.divider { height: 1px; background: var(--rule); margin: 28px 0; }
+.note-box { background: var(--cream); border: 1px solid var(--rule); border-left: 3px solid var(--gold); border-radius: 6px; padding: 14px 18px; font-size: 13px; color: var(--warm-grey); font-style: italic; margin-top: 24px; margin-bottom: 24px; }
+
+/* VIDEO */
+.video-wrap { position: relative; width: 100%; padding-top: 56.25%; border-radius: 10px; overflow: hidden; border: 1px solid var(--rule); background: #000; margin-bottom: 20px; }
+.video-wrap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: none; }
+.video-placeholder { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; color:#8a8078; font-size:12px; text-align:center; padding:0 20px; }
+.video-placeholder strong { color:#d8cfc4; font-family: var(--serif); font-size:16px; font-weight:500; font-style:italic; }
+
+/* WARM-UP CARDS */
+.warmup-grid { display: flex; flex-direction: column; gap: 14px; }
+.warmup-card { border: 1px solid var(--rule); border-radius: 10px; padding: 18px 20px; background: var(--paper); }
+.warmup-tag { font-size: 9px; letter-spacing: 0.16em; text-transform: uppercase; font-weight: 700; margin-bottom: 8px; }
+.warmup-card.good .warmup-tag { color: var(--gold); }
+.warmup-card.hard .warmup-tag { color: var(--err); }
+.warmup-card.surprise .warmup-tag { color: var(--olive); }
+.warmup-card textarea { width: 100%; border: none; border-bottom: 1px solid var(--rule); background: transparent; font-family: var(--serif); font-size: 17px; color: var(--espresso); resize: none; padding: 4px 0; font-style: italic; }
+.warmup-card textarea:focus { outline: none; border-bottom-color: var(--gold); }
+.warmup-card textarea::placeholder { color: #b0a89d; }
+
+/* EXERCISE 1 — DEAD END */
+.dead-end-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 8px; }
+.dead-end-item { display: grid; grid-template-columns: 220px 110px 1fr; align-items: center; gap: 14px; }
+.dead-end-q { font-size: 12px; color: #8a7f72; }
+.dead-end-word { font-family: var(--serif); font-size: 18px; font-style: italic; color: var(--err); white-space: nowrap; }
+.dead-end-input { width: 100%; padding: 8px 12px; border: 1px solid var(--rule); border-radius: 6px; font-family: var(--serif); font-size: 15px; font-style: italic; color: var(--espresso); background: var(--paper); }
+.dead-end-input:focus { outline: none; border-color: var(--gold); }
+
+/* EXERCISE 2 — LABEL THE PARTS */
+.match-sentence { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.match-seg { padding: 9px 14px; border: 1px solid var(--rule); border-radius: 8px; font-family: var(--serif); font-size: 16px; color: var(--espresso); cursor: pointer; transition: all 0.15s; background: var(--paper); }
+.match-seg:hover { border-color: var(--gold); }
+.match-seg.selected { border-color: var(--gold); background: var(--react-bg); }
+.match-seg.correct { border-color: var(--ok); background: rgba(58,122,90,0.1); color: var(--ok); cursor: default; }
+.match-seg.wrong { border-color: var(--err); animation: shake 0.3s; }
+@keyframes shake { 0%,100%{transform:translateX(0);} 25%{transform:translateX(-4px);} 75%{transform:translateX(4px);} }
+.match-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.match-tag { padding: 7px 16px; border-radius: 20px; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 700; border: 1px solid var(--rule); background: transparent; cursor: pointer; color: var(--warm-grey); transition: all 0.15s; }
+.match-tag:hover { border-color: var(--gold); color: var(--gold); }
+.match-result { font-size: 13px; font-style: italic; color: var(--warm-grey); margin-bottom: 8px; min-height: 18px; }
+
+/* EXERCISE 3 — BUILD YOUR OWN */
+.example-card { border-radius: 10px; padding: 20px 22px; background: var(--cream); border: 1px solid var(--rule); margin-bottom: 18px; }
+.example-tag { font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase; font-weight: 700; color: var(--gold); margin-bottom: 10px; }
+.example-q { font-family: var(--serif); font-size: 17px; color: var(--warm-grey); font-style: italic; margin-bottom: 10px; }
+.example-a { font-family: var(--serif); font-size: 17px; line-height: 1.7; margin-bottom: 14px; }
+.example-a span { margin-right: 4px; }
+.ex-react { color: var(--gold); font-weight: 600; }
+.ex-answer { color: var(--espresso); font-weight: 600; }
+.ex-explain { color: var(--warm-grey); }
+.ex-ask { color: var(--olive); font-weight: 600; }
+.example-legend { display: flex; gap: 16px; flex-wrap: wrap; }
+.example-legend span { display: flex; align-items: center; gap: 6px; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--warm-grey); }
+.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.dot.react { background: var(--gold); }
+.dot.answer { background: var(--espresso); }
+.dot.explain { background: var(--warm-grey); }
+.dot.ask { background: var(--olive); }
+
+.build-item { border: 1px solid var(--rule); border-radius: 10px; padding: 18px 20px; margin-bottom: 14px; }
+.build-q { font-family: var(--serif); font-size: 18px; color: var(--espresso); margin-bottom: 10px; }
+.build-item textarea { width: 100%; min-height: 60px; border: 1px solid var(--rule); border-radius: 6px; padding: 10px 12px; font-family: var(--sans); font-size: 14px; color: var(--espresso); background: var(--paper); resize: vertical; margin-bottom: 12px; }
+.build-item textarea:focus { outline: none; border-color: var(--gold); }
+.build-check { display: flex; gap: 8px; flex-wrap: wrap; }
+.build-check-btn { padding: 6px 15px; border-radius: 20px; font-family: var(--sans); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700; border: 1px solid var(--rule); background: transparent; color: #a89e92; cursor: pointer; transition: all 0.18s; outline: none; }
+.build-check-btn:hover { border-color: var(--olive); color: var(--olive); }
+.build-check-btn:focus-visible { box-shadow: 0 0 0 2px rgba(74,124,106,0.35); }
+.build-check-btn.on { background: var(--olive); border-color: var(--olive); color: #fff; }
+
+/* REACTION LIST */
+.reaction-list { display: flex; flex-direction: column; border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; margin-bottom: 8px; }
+.reaction-item { display: flex; align-items: center; gap: 16px; padding: 14px 20px; border-bottom: 1px solid var(--rule); cursor: pointer; transition: background 0.15s; }
+.reaction-item:last-child { border-bottom: none; }
+.reaction-item:hover { background: var(--react-bg); }
+.reaction-phrase { font-family: var(--serif); font-size: 18px; font-style: italic; color: var(--gold); font-weight: 600; min-width: 150px; display: flex; align-items: center; gap: 8px; }
+.reaction-phrase .spk { font-size: 12px; opacity: 0.55; }
+.reaction-usage { font-size: 12.5px; color: var(--warm-grey); line-height: 1.5; }
+
+/* PICK THE REACTION (EX 1) */
+.pick-item { border: 1px solid var(--rule); border-radius: 10px; padding: 18px 20px; margin-bottom: 12px; }
+.pick-situation { font-family: var(--serif); font-size: 17px; color: var(--espresso); margin-bottom: 12px; }
+.pick-options { display: flex; gap: 8px; flex-wrap: wrap; }
+.pick-opt { padding: 8px 16px; border-radius: 20px; border: 1px solid var(--rule); background: var(--paper); font-family: var(--serif); font-size: 14px; font-style: italic; color: var(--espresso); cursor: pointer; transition: all 0.15s; }
+.pick-opt:hover { border-color: var(--gold); }
+.pick-opt.correct { background: rgba(58,122,90,0.12); border-color: var(--ok); color: var(--ok); }
+.pick-opt.wrong { background: rgba(139,48,32,0.1); border-color: var(--err); color: var(--err); }
+.pick-opt.disabled { pointer-events: none; opacity: 0.55; }
+
+/* FILL THE GAP (EX 2) */
+.gap-item { border: 1px solid var(--rule); border-radius: 10px; padding: 18px 20px; margin-bottom: 12px; }
+.gap-text { font-family: var(--serif); font-size: 17px; color: var(--espresso); line-height: 1.6; margin-bottom: 12px; }
+.gap-text .who { color: var(--warm-grey); }
+.gap-hint { font-size: 11px; color: #8a7f72; font-style: italic; }
+
+/* SPEED ROUND (EX 3) */
+.flash-card { border: 1px solid var(--rule); border-radius: 10px; padding: 26px; text-align: center; margin-bottom: 8px; }
+.flash-count { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); font-weight: 700; margin-bottom: 14px; }
+.flash-situation { font-family: var(--serif); font-size: 22px; color: var(--espresso); margin-bottom: 16px; min-height: 60px; display: flex; align-items: center; justify-content: center; }
+.flash-actions { display: flex; gap: 10px; justify-content: center; margin-top: 12px; }
+
+/* REVERSE IT (EX 4) */
+.reverse-item { border: 1px solid var(--rule); border-radius: 10px; padding: 18px 20px; margin-bottom: 12px; }
+.reverse-phrase { font-family: var(--serif); font-size: 19px; font-style: italic; color: var(--gold); font-weight: 600; margin-bottom: 12px; }
+.reverse-item input { width: 100%; padding: 8px 12px; border: 1px solid var(--rule); border-radius: 6px; font-family: var(--sans); font-size: 13px; color: var(--espresso); background: var(--paper); margin-bottom: 8px; }
+.reverse-item input:last-child { margin-bottom: 0; }
+.reverse-item input:focus { outline: none; border-color: var(--gold); }
+
+/* EXTEND IT (EX 5) */
+.extend-item { border: 1px solid var(--rule); border-radius: 10px; padding: 18px 20px; margin-bottom: 12px; }
+.extend-statement { font-family: var(--serif); font-size: 17px; color: var(--espresso); margin-bottom: 12px; }
+.extend-item textarea { width: 100%; min-height: 54px; border: 1px solid var(--rule); border-radius: 6px; padding: 10px 12px; font-family: var(--sans); font-size: 14px; color: var(--espresso); background: var(--paper); resize: vertical; }
+.extend-item textarea:focus { outline: none; border-color: var(--gold); }
+
+/* DIALOGUE CARDS */
+.dialogue-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+.dialogue-card { border-radius: 10px; padding: 20px; border: 1px solid var(--rule); background: var(--paper); cursor: pointer; transition: all 0.2s; }
+.dialogue-card:hover { border-color: var(--gold); }
+.dialogue-card.chosen { border-color: var(--gold); background: var(--react-bg); }
+.dialogue-label { font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase; font-weight: 700; color: var(--gold); margin-bottom: 12px; }
+.dialogue-line { font-family: var(--serif); font-size: 16px; color: var(--espresso); line-height: 1.6; margin-bottom: 4px; }
+.dialogue-line.you { color: var(--warm-grey); }
+.dialogue-result { margin-top: 18px; padding: 14px 18px; border-radius: 8px; background: var(--react-bg); border: 1px solid var(--react-border); font-size: 13px; color: var(--warm-grey); display: none; }
+.dialogue-result.show { display: block; }
+
+/* REACTION BANK */
+.reaction-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.reaction-chip { font-family: var(--serif); font-size: 17px; font-style: italic; padding: 8px 16px; border-radius: 20px; background: var(--react-bg); border: 1px solid var(--react-border); color: var(--espresso); cursor: pointer; transition: all 0.15s; }
+.reaction-chip:hover { background: rgba(175,145,91,0.18); }
+
+.drill-card { border: 1px solid var(--rule); border-radius: 10px; padding: 20px 22px; margin-bottom: 14px; }
+.drill-situation { font-family: var(--serif); font-size: 19px; color: var(--espresso); margin-bottom: 12px; }
+.drill-input { width: 100%; padding: 10px 12px; border: 1px solid var(--rule); border-radius: 6px; font-family: var(--serif); font-size: 15px; font-style: italic; color: var(--espresso); background: var(--paper); margin-bottom: 10px; }
+.drill-input:focus { outline: none; border-color: var(--gold); }
+.drill-reveal { display: none; font-size: 13px; color: var(--warm-grey); background: var(--ask-bg); border: 1px solid var(--ask-border); border-radius: 6px; padding: 10px 14px; }
+.drill-reveal.show { display: block; }
+.drill-reveal span { font-family: var(--serif); font-style: italic; color: var(--olive); font-weight: 600; margin-right: 8px; }
+
+/* EXPANSION */
+.expand-card { border: 1px solid var(--rule); border-radius: 10px; padding: 22px; }
+.expand-seed { font-family: var(--serif); font-size: 20px; color: var(--espresso); margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px dashed var(--rule); }
+.expand-step { display: none; margin-bottom: 16px; animation: panelIn 0.3s ease both; }
+.expand-step.show { display: block; }
+.expand-q { font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 700; color: var(--olive); margin-bottom: 6px; }
+.expand-q-text { font-family: var(--serif); font-size: 18px; font-style: italic; color: var(--espresso); margin-bottom: 8px; }
+.expand-step textarea { width: 100%; min-height: 46px; border: 1px solid var(--rule); border-radius: 6px; padding: 10px 12px; font-family: var(--sans); font-size: 14px; color: var(--espresso); background: var(--paper); resize: vertical; }
+.expand-step textarea:focus { outline: none; border-color: var(--gold); }
+
+/* CULTURAL LENS */
+.culture-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 28px; }
+.culture-card { border-radius: 10px; padding: 20px; border: 1px solid var(--rule); background: var(--paper); }
+.culture-flag { font-size: 15px; font-weight: 700; color: var(--espresso); margin-bottom: 14px; }
+.culture-body { display: flex; flex-direction: column; gap: 9px; margin-bottom: 12px; }
+.culture-row { font-size: 12.5px; color: var(--warm-grey); line-height: 1.55; }
+.culture-row span { display: block; font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 700; color: var(--gold); margin-bottom: 2px; }
+.culture-strange { font-size: 12px; color: #8a7f72; padding-top: 10px; border-top: 1px dashed var(--rule); margin-bottom: 10px; }
+.culture-strange em { color: var(--err); font-style: italic; }
+.culture-card textarea { width: 100%; min-height: 44px; border: none; border-top: 1px solid var(--rule); padding-top: 10px; margin-top: 4px; font-family: var(--sans); font-size: 13px; color: var(--warm-grey); background: transparent; resize: vertical; }
+.culture-card textarea:focus { outline: none; }
+.culture-card textarea::placeholder { color: #b0a89d; font-style: italic; }
+.culture-questions { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.culture-questions li { font-family: var(--serif); font-size: 16px; font-style: italic; color: var(--warm-grey); padding-left: 18px; position: relative; }
+.culture-questions li::before { content: '—'; position: absolute; left: 0; color: var(--gold); }
+
+/* REFLECTION */
+.reflect-list { display: flex; flex-direction: column; gap: 18px; }
+.reflect-item { border-bottom: 1px solid var(--rule); padding-bottom: 16px; }
+.reflect-item label { display:block; font-family: var(--serif); font-size: 19px; color: var(--espresso); margin-bottom: 8px; }
+.reflect-item input { width: 100%; border: none; border-bottom: 1px solid var(--rule); background: transparent; font-family: var(--serif); font-size: 16px; font-style: italic; color: var(--gold); padding: 6px 0; }
+.reflect-item input:focus { outline: none; border-bottom-color: var(--gold); }
+.reflect-item input::placeholder { color: #b0a89d; }
+
+/* HOMEWORK */
+.hw-list { display: flex; flex-direction: column; gap: 20px; }
+.hw-item { display: flex; gap: 16px; padding: 18px 20px; border: 1px solid var(--rule); border-radius: 10px; }
+.hw-num { font-family: var(--serif); font-size: 26px; font-weight: 500; color: var(--gold); flex-shrink: 0; min-width: 30px; }
+.hw-title { font-family: var(--serif); font-size: 18px; color: var(--espresso); margin-bottom: 6px; }
+.hw-desc { font-size: 13px; color: var(--warm-grey); line-height: 1.7; }
+.hw-lines { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+.hw-lines input { border: none; border-bottom: 1px solid var(--rule); background: transparent; font-family: var(--serif); font-size: 14px; font-style: italic; padding: 5px 2px; color: var(--espresso); }
+.hw-lines input:focus { outline: none; border-bottom-color: var(--gold); }
+
+/* BUTTONS */
+.next-tab-wrap { margin-top: 40px; padding-top: 28px; border-top: 1px solid var(--rule); display: flex; justify-content: flex-end; }
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border-radius: 6px; font-family: var(--sans); font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; transition: all 0.2s; border: none; }
+.btn-primary { background: var(--espresso); color: var(--cream); }
+.btn-primary:hover { background: var(--mid-grey); }
+.btn-check { background: transparent; border: 1px solid var(--rule); color: var(--warm-grey); font-family: var(--sans); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 700; padding: 8px 16px; border-radius: 5px; cursor: pointer; transition: all 0.2s; }
+.btn-check:hover { border-color: var(--gold); color: var(--gold); }
+.btn-done { background: var(--olive); color: white; }
+.btn-done:hover { background: #3d6b5a; }
+
+/* COMPLETE */
+.complete-card { background: var(--dark-bg); border-radius: 12px; padding: 56px 40px; text-align: center; margin-top: 32px; }
+.complete-badge { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); font-weight: 700; margin-bottom: 16px; }
+.complete-title { font-family: var(--serif); font-size: 34px; font-weight: 500; color: var(--cream); margin-bottom: 14px; line-height: 1.1; }
+.complete-title em { color: var(--gold); font-style: italic; }
+.complete-note { font-size: 14px; color: #8a8078; line-height: 1.8; max-width: 400px; margin: 0 auto 28px; }
+
+/* FOOTER */
+.footer { background: var(--dark-bg); }
+.footer .inner { display: flex; justify-content: center; align-items: center; padding: 24px 32px; border-top: 1px solid rgba(255,255,255,0.07); }
+.footer-copy { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(249,245,240,0.55); }
+
+@media (max-width: 720px) {
+  .culture-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 560px) {
+  .inner { padding: 0 16px; }
+  .tabs-nav { padding: 0 16px; }
+  .topbar .inner { padding: 13px 16px; }
+  .dialogue-grid, .culture-grid { grid-template-columns: 1fr; }
+  .hero-formula { flex-direction: column; align-items: flex-start; }
+  .formula-arrow { display:none; }
+  .dead-end-item { grid-template-columns: 1fr; gap: 6px; }
+  .footer .inner { flex-direction: column; align-items: flex-start; padding: 20px 16px; }
+}
+
+@media print {
+  @page { size: A4; margin: 15mm 16mm; }
+  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  body { font-size: 9pt; background: #fff; color: #1a1714; }
+  .topbar, .tabs-wrap, .next-tab-wrap, .btn-print, .btn-check, .video-wrap, .complete-card, .reaction-chip, .flash-actions, .pick-options, .spk { display: none !important; }
+  .tab-panel { display: block !important; padding: 0 !important; animation: none !important; }
+  .tab-panel + .tab-panel { border-top: 0.75pt solid #d0c8be; padding-top: 10pt !important; margin-top: 10pt !important; }
+  .hero { background: #fff !important; padding: 0 0 10pt !important; border-bottom: 1.5pt solid #1a1714 !important; }
+  .hero h1 { font-size: 20pt !important; color: #1a1714 !important; }
+  .hero::before { display: none !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="inner">
+    <div class="topbar-brand">Maria Azbel · <em>English</em></div>
+    <div class="topbar-right">
+      <span class="lesson-badge">#speaking</span>
+      <button class="btn-print" onclick="window.print()"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px;margin-right:5px;"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>Print</button>
+    </div>
+  </div>
+</div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="inner">
+    <div class="hero-kicker">Conversation Skills · Speaking Lesson</div>
+    <h1>How Conversations <em>Actually</em> Work</h1>
+    <p class="hero-sub">Reacting & keeping a conversation going — without letting it die on the second line.</p>
+    <div class="hero-formula">
+      <div class="formula-badge"><div class="formula-word">React</div><div class="formula-hint">show you're listening</div></div>
+      <span class="formula-arrow">→</span>
+      <div class="formula-badge ask"><div class="formula-word">Answer</div><div class="formula-hint">give your view</div></div>
+      <span class="formula-arrow">→</span>
+      <div class="formula-badge"><div class="formula-word">Explain</div><div class="formula-hint">add a reason</div></div>
+      <span class="formula-arrow">→</span>
+      <div class="formula-badge ask"><div class="formula-word">Ask</div><div class="formula-hint">keep it going</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- TABS NAV -->
+<div class="tabs-wrap">
+  <div class="tabs-nav">
+    <button class="tab-btn active" onclick="switchTab(0,this)"><span class="tab-num">0</span>Warm-up</button>
+    <button class="tab-btn" onclick="switchTab(1,this)"><span class="tab-num">I</span>The Pattern</button>
+    <button class="tab-btn" onclick="switchTab(2,this)"><span class="tab-num">II</span>Reaction Bank</button>
+    <button class="tab-btn" onclick="switchTab(3,this)"><span class="tab-num">III</span>Expansion</button>
+    <button class="tab-btn" onclick="switchTab(4,this)"><span class="tab-num">IV</span>Cultural Lens</button>
+    <button class="tab-btn" onclick="switchTab(5,this)"><span class="tab-num">V</span>Reflection</button>
+    <button class="tab-btn" onclick="switchTab(6,this)"><span class="tab-num">VI</span>Homework</button>
+  </div>
+</div>
+
+<!-- ═══ TAB 0: WARM-UP ═══ -->
+<div class="tab-panel active" id="tab-0">
+  <div class="inner">
+    <div class="sec-kicker">Tab 0 · Warm-up</div>
+    <div class="sec-title">Before we <em>begin</em></div>
+    <p class="sec-desc">Three things about your week. One good, one difficult, one surprising.</p>
+    <div class="warmup-grid">
+      <div class="warmup-card good">
+        <div class="warmup-tag">One good thing</div>
+        <textarea rows="2" placeholder="e.g. I finally finished a project I'd been putting off…"></textarea>
+      </div>
+      <div class="warmup-card hard">
+        <div class="warmup-tag">One difficult thing</div>
+        <textarea rows="2" placeholder="e.g. My internet was down for two days…"></textarea>
+      </div>
+      <div class="warmup-card surprise">
+        <div class="warmup-tag">One surprising thing</div>
+        <textarea rows="2" placeholder="e.g. My neighbour turned out to be a former musician…"></textarea>
+      </div>
+    </div>
+
+    <div class="next-tab-wrap">
+      <button class="btn btn-primary" onclick="switchTab(1,document.querySelectorAll('.tab-btn')[1])">Next: The Pattern →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ TAB I: WHY CONVERSATIONS DIE ═══ -->
+<div class="tab-panel" id="tab-1">
+  <div class="inner">
+    <div class="sec-kicker">Tab I · Theory</div>
+    <div class="sec-title">Why conversations <em>"die"</em></div>
+    <p class="sec-desc">Read both versions below. Which one would you rather be part of?</p>
+
+    <div class="dialogue-grid">
+      <div class="dialogue-card" id="dlg-a" onclick="chooseDialogue('a')">
+        <div class="dialogue-label">Version A</div>
+        <div class="dialogue-line">— Do you like this movie?</div>
+        <div class="dialogue-line you">— Yes.</div>
+        <div class="dialogue-line">— …</div>
+      </div>
+      <div class="dialogue-card" id="dlg-b" onclick="chooseDialogue('b')">
+        <div class="dialogue-label">Version B</div>
+        <div class="dialogue-line">— Do you like this movie?</div>
+        <div class="dialogue-line you">— Yeah, actually I do. I wasn't sure at first, but after the second half I really enjoyed it. What about you?</div>
+      </div>
+    </div>
+
+    <div class="dialogue-result" id="dlgResult"></div>
+
+    <div class="sub-heading">The formula</div>
+    <p class="sec-desc" style="margin-bottom:20px;">A good answer in conversation is almost never just an answer. It's four small moves stacked together.</p>
+    <div class="hero-formula" style="margin-bottom:8px;">
+      <div class="formula-badge"><div class="formula-word">React</div><div class="formula-hint" style="color:#8a7f72;">show you're listening</div></div>
+      <span class="formula-arrow" style="color:#b0a89d;">→</span>
+      <div class="formula-badge ask"><div class="formula-word">Answer</div><div class="formula-hint" style="color:#8a7f72;">give your view</div></div>
+      <span class="formula-arrow" style="color:#b0a89d;">→</span>
+      <div class="formula-badge"><div class="formula-word">Explain</div><div class="formula-hint" style="color:#8a7f72;">add a reason</div></div>
+      <span class="formula-arrow" style="color:#b0a89d;">→</span>
+      <div class="formula-badge ask"><div class="formula-word">Ask</div><div class="formula-hint" style="color:#8a7f72;">keep it going</div></div>
+    </div>
+
+    <div class="sub-heading">Exercise 1 · Label the parts</div>
+    <p class="sec-desc" style="margin-bottom:18px;">These pieces come from two different answers, all mixed up. Click a piece, then tap the label it belongs to.</p>
+    <div class="match-sentence" id="matchSentence"></div>
+    <div class="match-tags">
+      <button class="match-tag" onclick="tagSegment('react')">React</button>
+      <button class="match-tag" onclick="tagSegment('answer')">Answer</button>
+      <button class="match-tag" onclick="tagSegment('explain')">Explain</button>
+      <button class="match-tag" onclick="tagSegment('ask')">Ask</button>
+    </div>
+    <div class="match-result" id="matchResult"></div>
+
+    <div class="sub-heading">Exercise 2 · Fix the dead end</div>
+    <p class="sec-desc" style="margin-bottom:18px;">Each answer below kills the conversation. Rewrite it using at least two parts of the formula.</p>
+    <div class="dead-end-list">
+      <div class="dead-end-item">
+        <div class="dead-end-q">Do you like your job?</div>
+        <div class="dead-end-word">"Yes."</div>
+        <input class="dead-end-input" type="text" placeholder="Rewrite it…">
+      </div>
+      <div class="dead-end-item">
+        <div class="dead-end-q">Have you ever traveled alone?</div>
+        <div class="dead-end-word">"No."</div>
+        <input class="dead-end-input" type="text" placeholder="Rewrite it…">
+      </div>
+      <div class="dead-end-item">
+        <div class="dead-end-q">Was the food good?</div>
+        <div class="dead-end-word">"Fine."</div>
+        <input class="dead-end-input" type="text" placeholder="Rewrite it…">
+      </div>
+      <div class="dead-end-item">
+        <div class="dead-end-q">Do you want to come tonight?</div>
+        <div class="dead-end-word">"Maybe."</div>
+        <input class="dead-end-input" type="text" placeholder="Rewrite it…">
+      </div>
+      <div class="dead-end-item">
+        <div class="dead-end-q">Are you busy this weekend?</div>
+        <div class="dead-end-word">"Kind of."</div>
+        <input class="dead-end-input" type="text" placeholder="Rewrite it…">
+      </div>
+      <div class="dead-end-item">
+        <div class="dead-end-q">Did you enjoy the movie?</div>
+        <div class="dead-end-word">"It was okay."</div>
+        <input class="dead-end-input" type="text" placeholder="Rewrite it…">
+      </div>
+    </div>
+
+    <div class="sub-heading">Exercise 3 · Build your own</div>
+    <p class="sec-desc" style="margin-bottom:18px;">Answer each question out loud using all four parts, then write it down. Mark off what you used.</p>
+
+    <div class="example-card">
+      <div class="example-tag">Example</div>
+      <div class="example-q">Do you like living in a big city?</div>
+      <div class="example-a">
+        <span class="ex-react">Honestly, yeah —</span>
+        <span class="ex-answer">I really do.</span>
+        <span class="ex-explain">There's always something happening, and I never get bored on weekends.</span>
+        <span class="ex-ask">Do you prefer something quieter?</span>
+      </div>
+      <div class="example-legend">
+        <span><i class="dot react"></i>React</span>
+        <span><i class="dot answer"></i>Answer</span>
+        <span><i class="dot explain"></i>Explain</span>
+        <span><i class="dot ask"></i>Ask</span>
+      </div>
+    </div>
+
+    <div class="build-item">
+      <div class="build-q">Do you enjoy meeting new people?</div>
+      <textarea placeholder="Yeah, actually… / Well, not really… — then keep going."></textarea>
+      <div class="build-check">
+        <button class="build-check-btn" onclick="toggleBuildCheck(this)">React</button>
+        <button class="build-check-btn" onclick="toggleBuildCheck(this)">Answer</button>
+        <button class="build-check-btn" onclick="toggleBuildCheck(this)">Explain</button>
+        <button class="build-check-btn" onclick="toggleBuildCheck(this)">Ask</button>
+      </div>
+    </div>
+    <div class="build-item">
+      <div class="build-q">Have you tried anything new this month?</div>
+      <textarea placeholder="Start with a reaction word, then build."></textarea>
+      <div class="build-check">
+        <button class="build-check-btn" onclick="toggleBuildCheck(this)">React</button>
+        <button class="build-check-btn" onclick="toggleBuildCheck(this)">Answer</button>
+        <button class="build-check-btn" onclick="toggleBuildCheck(this)">Explain</button>
+        <button class="build-check-btn" onclick="toggleBuildCheck(this)">Ask</button>
+      </div>
+    </div>
+    <div class="build-item">
+      <div class="build-q">What's a skill you'd like to learn?</div>
+      <textarea placeholder="Start with a reaction word, then build."></textarea>
+      <div class="build-check">
+        <button class="build-check-btn" onclick="toggleBuildCheck(this)">React</button>
+        <button class="build-check-btn" onclick="toggleBuildCheck(this)">Answer</button>
+        <button class="build-check-btn" onclick="toggleBuildCheck(this)">Explain</button>
+        <button class="build-check-btn" onclick="toggleBuildCheck(this)">Ask</button>
+      </div>
+    </div>
+    <div class="build-item">
+      <div class="build-q">How do you usually spend your weekends?</div>
+      <textarea placeholder="Start with a reaction word, then build."></textarea>
+      <div class="build-check">
+        <button class="build-check-btn" onclick="toggleBuildCheck(this)">React</button>
+        <button class="build-check-btn" onclick="toggleBuildCheck(this)">Answer</button>
+        <button class="build-check-btn" onclick="toggleBuildCheck(this)">Explain</button>
+        <button class="build-check-btn" onclick="toggleBuildCheck(this)">Ask</button>
+      </div>
+    </div>
+    <div class="build-item">
+      <div class="build-q">Is there a place you'd love to visit?</div>
+      <textarea placeholder="Start with a reaction word, then build."></textarea>
+      <div class="build-check">
+        <button class="build-check-btn" onclick="toggleBuildCheck(this)">React</button>
+        <button class="build-check-btn" onclick="toggleBuildCheck(this)">Answer</button>
+        <button class="build-check-btn" onclick="toggleBuildCheck(this)">Explain</button>
+        <button class="build-check-btn" onclick="toggleBuildCheck(this)">Ask</button>
+      </div>
+    </div>
+    <div class="build-item">
+      <div class="build-q">What's something you're proud of?</div>
+      <textarea placeholder="Start with a reaction word, then build."></textarea>
+      <div class="build-check">
+        <button class="build-check-btn" onclick="toggleBuildCheck(this)">React</button>
+        <button class="build-check-btn" onclick="toggleBuildCheck(this)">Answer</button>
+        <button class="build-check-btn" onclick="toggleBuildCheck(this)">Explain</button>
+        <button class="build-check-btn" onclick="toggleBuildCheck(this)">Ask</button>
+      </div>
+    </div>
+
+    <div class="next-tab-wrap">
+      <button class="btn btn-primary" onclick="switchTab(2,document.querySelectorAll('.tab-btn')[2])">Next: Reaction Bank →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ TAB II: REACTION BANK ═══ -->
+<div class="tab-panel" id="tab-2">
+  <div class="inner">
+    <div class="sec-kicker">Tab II · Practice · Showing Interest</div>
+    <div class="sec-title">Build your <em>reaction bank</em></div>
+    <p class="sec-desc">Ten short phrases that instantly make you sound engaged. Tap any phrase to hear it — and check when it actually fits.</p>
+    <div class="note-box">Tone carries half the meaning. A rising pitch on "Really?" sounds curious and engaged — flat or falling, it can sound bored or even sarcastic. Stress the key word: "That's <b>interesting</b>" shows genuine interest; said flat, it can sound dismissive.</div>
+
+    <div class="reaction-list" id="reactionChips"></div>
+
+    <div class="sub-heading">Exercise 1 · Pick the reaction</div>
+    <p class="sec-desc" style="margin-bottom:18px;">Choose the reaction that fits the situation best.</p>
+    <div id="pickWrap"></div>
+
+    <div class="sub-heading">Exercise 2 · Fill the gap</div>
+    <p class="sec-desc" style="margin-bottom:18px;">Read each mini-dialogue and write your own reaction in the gap.</p>
+    <div id="gapWrap"></div>
+
+    <div class="sub-heading">Exercise 3 · Speed round</div>
+    <p class="sec-desc" style="margin-bottom:18px;">React out loud as fast as you can, then move straight to the next card. No samples this time — trust your first instinct.</p>
+    <div class="flash-card">
+      <div class="flash-count" id="flashCount"></div>
+      <div class="flash-situation" id="flashSituation"></div>
+      <div class="flash-actions">
+        <button class="btn-check" onclick="flashNext()">Next card →</button>
+      </div>
+    </div>
+
+    <div class="sub-heading">Exercise 4 · Reverse it</div>
+    <p class="sec-desc" style="margin-bottom:18px;">For each reaction, write two different situations where you could actually use it.</p>
+    <div id="reverseWrap"></div>
+
+    <div class="sub-heading">Exercise 5 · Extend it</div>
+    <p class="sec-desc" style="margin-bottom:16px;">React, then keep the conversation going with a follow-up question — the whole formula from Tab I.</p>
+    <div class="hero-formula" style="margin-bottom:20px;">
+      <div class="formula-badge"><div class="formula-word">React</div><div class="formula-hint" style="color:#8a7f72;">show you're listening</div></div>
+      <span class="formula-arrow" style="color:#b0a89d;">→</span>
+      <div class="formula-badge ask"><div class="formula-word">Answer</div><div class="formula-hint" style="color:#8a7f72;">give your view</div></div>
+      <span class="formula-arrow" style="color:#b0a89d;">→</span>
+      <div class="formula-badge"><div class="formula-word">Explain</div><div class="formula-hint" style="color:#8a7f72;">add a reason</div></div>
+      <span class="formula-arrow" style="color:#b0a89d;">→</span>
+      <div class="formula-badge ask"><div class="formula-word">Ask</div><div class="formula-hint" style="color:#8a7f72;">keep it going</div></div>
+    </div>
+    <div class="example-card">
+      <div class="example-tag">Example</div>
+      <div class="example-q">Your coworker says they just got promoted.</div>
+      <div class="example-a">
+        <span class="ex-react">Oh, congratulations! —</span>
+        <span class="ex-answer">I'm really happy for you.</span>
+        <span class="ex-explain">You've been putting in so much extra effort lately, so it makes total sense.</span>
+        <span class="ex-ask">How are you feeling about the new responsibilities?</span>
+      </div>
+      <div class="example-legend">
+        <span><i class="dot react"></i>React</span>
+        <span><i class="dot answer"></i>Answer</span>
+        <span><i class="dot explain"></i>Explain</span>
+        <span><i class="dot ask"></i>Ask</span>
+      </div>
+    </div>
+    <div id="extendWrap"></div>
+
+    <div class="next-tab-wrap">
+      <button class="btn btn-primary" onclick="switchTab(3,document.querySelectorAll('.tab-btn')[3])">Next: Expansion →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ TAB III: EXPANSION ═══ -->
+<div class="tab-panel" id="tab-3">
+  <div class="inner">
+    <div class="sec-kicker">Tab III · Watch, Discuss & Stretch</div>
+    <div class="sec-title">Expansion</div>
+    <p class="sec-desc">A short scene, a few honest questions, and then — no short answers allowed.</p>
+
+    <div class="sub-heading">Watch & discuss</div>
+    <p class="sec-desc" style="margin-bottom:18px;">A scene from <em style="color:var(--espresso);font-style:italic;">The Intern</em>. This time, don't focus on the story — focus on <em style="color:var(--espresso);">how</em> they talk.</p>
+
+    <div class="video-wrap">
+      <iframe src="https://drive.google.com/file/d/1jERH_GgmJyPb8ltpyLhgzJJs2N0lSC0x/preview" allow="autoplay" allowfullscreen></iframe>
+    </div>
+
+    <ul class="culture-questions">
+      <li>How do they show they're really listening to each other?</li>
+      <li>What do their facial expressions tell you, even before they speak?</li>
+      <li>Where do you notice a change in tone or mood?</li>
+      <li>What keeps the conversation going — who asks the questions?</li>
+      <li>Which reactions (words or expressions) stood out to you?</li>
+      <li>What could you borrow from their style next time you talk to someone?</li>
+    </ul>
+
+    <div class="note-box">Listen closely the second time — the scene uses several phrases straight from your Reaction Bank.</div>
+    <div class="reaction-chips">
+      <span class="reaction-chip">Really?</span>
+      <span class="reaction-chip">No way.</span>
+      <span class="reaction-chip">I couldn't agree more.</span>
+      <span class="reaction-chip">I find that surprising.</span>
+    </div>
+
+    <div class="sub-heading">The expansion challenge</div>
+    <p class="sec-desc" style="margin-bottom:18px;">Short answers are banned here. Start with one sentence about how they kept the conversation going, then stretch it — one question at a time — until it becomes a whole minute of speech.</p>
+
+    <div class="expand-card">
+      <div class="expand-seed">"They stayed engaged the whole time."</div>
+
+      <div class="expand-step show" id="estep-0">
+        <div class="expand-q">Question 1</div>
+        <div class="expand-q-text">How could you tell?</div>
+        <textarea placeholder="Because…"></textarea>
+      </div>
+      <div class="expand-step" id="estep-1">
+        <div class="expand-q">Question 2</div>
+        <div class="expand-q-text">Can you describe a specific moment?</div>
+        <textarea placeholder="For example…"></textarea>
+      </div>
+      <div class="expand-step" id="estep-2">
+        <div class="expand-q">Question 3</div>
+        <div class="expand-q-text">Do you usually react that way in conversations?</div>
+        <textarea placeholder="I think I do / don't…"></textarea>
+      </div>
+      <div class="expand-step" id="estep-3">
+        <div class="expand-q">Question 4</div>
+        <div class="expand-q-text">What would you like to do more of in your own conversations?</div>
+        <textarea placeholder="I'd like to…"></textarea>
+      </div>
+
+      <button class="btn-check" id="expandBtn" onclick="nextExpandStep()">Next question →</button>
+    </div>
+
+    <div class="next-tab-wrap">
+      <button class="btn btn-primary" onclick="switchTab(4,document.querySelectorAll('.tab-btn')[4])">Next: Cultural Lens →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ TAB V: CULTURAL LENS ═══ -->
+<div class="tab-panel" id="tab-4">
+  <div class="inner">
+    <div class="sec-kicker">Tab IV · Discussion</div>
+    <div class="sec-title">Same words, <em>different culture</em></div>
+    <p class="sec-desc">Showing you're interested doesn't look — or sound — the same everywhere. What feels warm and engaged in one culture can feel pushy, cold, or even rude in another. Read through each style below.</p>
+
+    <div class="culture-grid">
+      <div class="culture-card">
+        <div class="culture-flag">🇺🇸 United States</div>
+        <div class="culture-body">
+          <div class="culture-row"><span>Says</span>"Oh, awesome!" · "Really?" · "No way!"</div>
+          <div class="culture-row"><span>Body language</span>Big smile, constant nodding, wide eyes.</div>
+          <div class="culture-row"><span>Style</span>Lots of follow-up questions and personal compliments.</div>
+        </div>
+        <div class="culture-strange">Might seem: <em>overly enthusiastic, even insincere.</em></div>
+        <textarea placeholder="Your notes…"></textarea>
+      </div>
+
+      <div class="culture-card">
+        <div class="culture-flag">🇬🇧 Britain</div>
+        <div class="culture-body">
+          <div class="culture-row"><span>Says</span>"Right." · "Quite." · "Indeed." · "How interesting."</div>
+          <div class="culture-row"><span>Body language</span>Polite head tilt, faint half-smile, moderate eye contact.</div>
+          <div class="culture-row"><span>Style</span>Dry humour and careful, understated questions instead of loud reactions.</div>
+        </div>
+        <div class="culture-strange">Might seem: <em>cold or indifferent.</em></div>
+        <textarea placeholder="Your notes…"></textarea>
+      </div>
+
+      <div class="culture-card">
+        <div class="culture-flag">🇩🇪 Germany</div>
+        <div class="culture-body">
+          <div class="culture-row"><span>Says</span>"Ja." · "Ach so."</div>
+          <div class="culture-row"><span>Body language</span>Direct, steady eye contact; serious expression; a rare but meaningful nod.</div>
+          <div class="culture-row"><span>Style</span>Specific, detailed, logical follow-up questions — real intellectual engagement.</div>
+        </div>
+        <div class="culture-strange">Might seem: <em>like an interrogation, or criticism.</em></div>
+        <textarea placeholder="Your notes…"></textarea>
+      </div>
+
+      <div class="culture-card">
+        <div class="culture-flag">🇫🇷 France</div>
+        <div class="culture-body">
+          <div class="culture-row"><span>Says</span>"Ah bon?" · "C'est vrai?"</div>
+          <div class="culture-row"><span>Body language</span>Animated gestures, expressive face, lots of movement.</div>
+          <div class="culture-row"><span>Style</span>Interrupting to argue or add an opinion — a compliment, not rudeness.</div>
+        </div>
+        <div class="culture-strange">Might seem: <em>rude or aggressive.</em></div>
+        <textarea placeholder="Your notes…"></textarea>
+      </div>
+
+      <div class="culture-card">
+        <div class="culture-flag">🇸🇪 Scandinavia</div>
+        <div class="culture-body">
+          <div class="culture-row"><span>Says</span>A quiet "mm", an inhaled "ja".</div>
+          <div class="culture-row"><span>Body language</span>Calm, soft eye contact; a fairly neutral face; rare nods.</div>
+          <div class="culture-row"><span>Style</span>Listening all the way through without interrupting, then pausing before replying.</div>
+        </div>
+        <div class="culture-strange">Might seem: <em>bored or checked out.</em></div>
+        <textarea placeholder="Your notes…"></textarea>
+      </div>
+
+      <div class="culture-card">
+        <div class="culture-flag">Eastern Europe</div>
+        <div class="culture-body">
+          <div class="culture-row"><span>Says</span>"No way!" · "Seriously?" · "Wow."</div>
+          <div class="culture-row"><span>Body language</span>Starts fairly serious, then visibly warms up as they get drawn in.</div>
+          <div class="culture-row"><span>Style</span>Shares a similar personal story, or jumps straight to advice.</div>
+        </div>
+        <div class="culture-strange">Might seem: <em>too personal, crossing a boundary.</em></div>
+        <textarea placeholder="Your notes…"></textarea>
+      </div>
+    </div>
+
+    <div class="sub-heading">Exercise · Guess the culture</div>
+    <p class="sec-desc" style="margin-bottom:18px;">Read each snapshot below. Which culture does it describe?</p>
+    <div id="cultureGuessWrap"></div>
+
+    <div class="sub-heading">Think about it</div>
+    <ul class="culture-questions">
+      <li>Which style would put you at ease?</li>
+      <li>Which one might make you feel unheard, even if it isn't meant that way?</li>
+      <li>Which style is closest to your own culture?</li>
+      <li>Which style would work best in an international team?</li>
+    </ul>
+
+    <div class="next-tab-wrap">
+      <button class="btn btn-primary" onclick="switchTab(5,document.querySelectorAll('.tab-btn')[5])">Next: Reflection →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ TAB VI: REFLECTION ═══ -->
+<div class="tab-panel" id="tab-5">
+  <div class="inner">
+    <div class="sec-kicker">Tab V · Reflection</div>
+    <div class="sec-title">Finish the <em>sentence</em></div>
+    <p class="sec-desc">Three sentences, your own words. No wrong answers.</p>
+
+    <div class="reflect-list">
+      <div class="reflect-item">
+        <label>Today I realised…</label>
+        <input type="text" placeholder="Type here…">
+      </div>
+      <div class="reflect-item">
+        <label>The most useful phrase was…</label>
+        <input type="text" placeholder="Type here…">
+      </div>
+      <div class="reflect-item">
+        <label>Next time I want to…</label>
+        <input type="text" placeholder="Type here…">
+      </div>
+    </div>
+
+    <div class="next-tab-wrap">
+      <button class="btn btn-primary" onclick="switchTab(6,document.querySelectorAll('.tab-btn')[6])">Next: Homework →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ TAB VII: HOMEWORK ═══ -->
+<div class="tab-panel" id="tab-6">
+  <div class="inner">
+    <div class="sec-kicker">Tab VI · Homework</div>
+    <div class="sec-title">Before next <em>lesson</em></div>
+    <p class="sec-desc">Three small tasks. None of them take more than ten minutes.</p>
+
+    <div class="hw-list">
+      <div class="hw-item">
+        <div class="hw-num">1</div>
+        <div>
+          <div class="hw-title">Write out 5 reactions you liked</div>
+          <div class="hw-desc">Pick your five favourites from today's Reaction Bank.</div>
+          <div class="hw-lines">
+            <input type="text" placeholder="1.">
+            <input type="text" placeholder="2.">
+            <input type="text" placeholder="3.">
+            <input type="text" placeholder="4.">
+            <input type="text" placeholder="5.">
+          </div>
+        </div>
+      </div>
+      <div class="hw-item">
+        <div class="hw-num">2</div>
+        <div>
+          <div class="hw-title">Record a 1-minute voice message</div>
+          <div class="hw-desc">Answer: <em>What kind of conversations do you enjoy?</em> Use at least 3 reaction phrases from today.</div>
+        </div>
+      </div>
+      <div class="hw-item">
+        <div class="hw-num">3</div>
+        <div>
+          <div class="hw-title">Prepare one question</div>
+          <div class="hw-desc">Something to open next lesson with — for your teacher.</div>
+          <div class="hw-lines"><input type="text" placeholder="Your question…"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="complete-card">
+      <div class="complete-badge">Lesson Complete</div>
+      <div class="complete-title">React. Answer.<br>Explain. <em>Ask.</em></div>
+      <p class="complete-note">That's the whole formula. Use it once on purpose today and it starts to feel automatic.</p>
+      <button class="btn btn-done" onclick="window.print()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>Save as PDF</button>
+    </div>
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="inner">
+    <div class="footer-copy">© 2026 Maria Azbel</div>
+  </div>
+</footer>
+
+<script>
+// ── TABS ──────────────────────────────────────
+function switchTab(idx, btn) {
+  document.querySelectorAll('.tab-panel').forEach((p,i) => p.classList.toggle('active', i===idx));
+  document.querySelectorAll('.tab-btn').forEach((b,i) => b.classList.toggle('active', i===idx));
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+// ── SPEECH ──────────────────────────────────────
+let cachedVoices = [];
+function loadVoices() { cachedVoices = window.speechSynthesis ? window.speechSynthesis.getVoices() : []; }
+if ('speechSynthesis' in window) {
+  loadVoices();
+  window.speechSynthesis.onvoiceschanged = loadVoices;
+}
+function pickFemaleUSVoice() {
+  if (!cachedVoices.length) loadVoices();
+  const isUS = v => /en[-_]us/i.test(v.lang);
+  const femaleHints = ['female','samantha','zira','jenny','aria','victoria','susan','allison','ava','kate','karen','moira','tessa','fiona','nicky','sara','emma','google us english'];
+  const maleHints = ['male','david','guy','mark','alex','daniel','fred','tom','james','george','oliver','eric','christopher'];
+  const usVoices = cachedVoices.filter(isUS);
+  let voice = usVoices.find(v => femaleHints.some(h => v.name.toLowerCase().includes(h)));
+  if (!voice) voice = usVoices.find(v => !maleHints.some(h => v.name.toLowerCase().includes(h)));
+  if (!voice) voice = usVoices[0];
+  if (!voice) voice = cachedVoices.find(v => femaleHints.some(h => v.name.toLowerCase().includes(h)));
+  return voice;
+}
+function speak(text) {
+  if (!window.speechSynthesis) return;
+  const u = new SpeechSynthesisUtterance(text);
+  const voice = pickFemaleUSVoice();
+  if (voice) { u.voice = voice; u.lang = voice.lang; } else { u.lang = 'en-US'; }
+  u.rate = 0.95; u.pitch = 1.04;
+  speechSynthesis.cancel();
+  speechSynthesis.speak(u);
+}
+
+// ── REACTION BANK ──────────────────────────────
+const REACTIONS = [
+  { phrase: 'Really?', usage: "Something is unexpected or a little hard to believe." },
+  { phrase: 'Seriously?', usage: 'Surprising or slightly shocking news — casual tone.' },
+  { phrase: 'No way.', usage: 'Strong disbelief, for good news or bad.' },
+  { phrase: "That's interesting.", usage: "A safe, neutral way to show attention, even when you're unsure what to say." },
+  { phrase: 'Good point.', usage: 'Someone makes an argument or observation you agree with.' },
+  { phrase: 'I can imagine.', usage: 'To show empathy without needing more detail.' },
+  { phrase: 'Exactly.', usage: 'You fully agree with what was just said.' },
+  { phrase: 'That makes sense.', usage: 'After someone explains a reason or a decision.' },
+  { phrase: 'I know the feeling.', usage: 'To relate through your own experience.' },
+  { phrase: 'Tell me more.', usage: 'To actively invite the person to keep talking.' }
+];
+function buildReactions() {
+  const wrap = document.getElementById('reactionChips');
+  wrap.innerHTML = REACTIONS.map(r =>
+    `<div class="reaction-item" onclick="speak('${r.phrase.replace(/'/g,"\\'")}')">
+      <div class="reaction-phrase"><span class="spk">🔊</span>${r.phrase}</div>
+      <div class="reaction-usage">${r.usage}</div>
+    </div>`
+  ).join('');
+}
+
+// ── EX 1: PICK THE REACTION ─────────────────────
+const PICK_ITEMS = [
+  { situation: 'A friend says: "I just got a new job!"', options: ["That's awesome!", 'That makes sense.', 'I can imagine.'], correct: 0 },
+  { situation: 'A colleague says: "I think we should redesign the onboarding flow."', options: ['No way.', 'Good point.', 'Seriously?'], correct: 1 },
+  { situation: 'Someone says: "My flight got cancelled and I slept at the airport."', options: ['Exactly.', 'Tell me more.', 'I can imagine.'], correct: 2 },
+  { situation: 'A friend says: "I\'ve decided to quit my job and travel for a year."', options: ['No way!', 'That makes sense.', 'Good point.'], correct: 0 },
+  { situation: 'A coworker says: "I stayed up until 3 a.m. finishing the report."', options: ['That makes sense.', 'Exactly.', 'I can imagine.'], correct: 2 },
+  { situation: 'A friend says: "I used to be afraid of public speaking too."', options: ['I know the feeling.', 'No way.', 'Tell me more.'], correct: 0 }
+];
+function buildPick() {
+  const wrap = document.getElementById('pickWrap');
+  wrap.innerHTML = PICK_ITEMS.map((it,i) => `
+    <div class="pick-item">
+      <div class="pick-situation">${it.situation}</div>
+      <div class="pick-options">
+        ${it.options.map((o,j) => `<button class="pick-opt" onclick="checkPick(${i},${j},this)">${o}</button>`).join('')}
+      </div>
+    </div>`).join('');
+}
+function checkPick(itemIdx, optIdx, btn) {
+  const item = PICK_ITEMS[itemIdx];
+  const group = btn.parentElement.querySelectorAll('.pick-opt');
+  if (optIdx === item.correct) {
+    btn.classList.add('correct');
+    group.forEach(b => b.classList.add('disabled'));
+  } else {
+    btn.classList.add('wrong');
+    setTimeout(() => btn.classList.remove('wrong'), 400);
+  }
+}
+
+// ── EX 2: FILL THE GAP ──────────────────────────
+const GAP_ITEMS = [
+  { text: '"I can\'t believe he said that to you."', hint: 'react with disbelief', sample: ['No way.', 'Seriously?', 'Really?'] },
+  { text: '"I\'ve been practicing guitar every day this month."', hint: 'show genuine interest', sample: ["That's interesting.", 'Tell me more.'] },
+  { text: '"Work has been really stressful lately."', hint: 'show empathy', sample: ['I can imagine.', 'I know the feeling.'] },
+  { text: '"I finally passed my exam!"', hint: 'celebrate with them', sample: ["That's awesome!", 'No way!', 'Congratulations!'] },
+  { text: '"I think the deadline should be moved to Friday."', hint: 'agree with their reasoning', sample: ['Good point.', 'That makes sense.'] },
+  { text: '"I\'ve never actually tried sushi before."', hint: 'show mild surprise', sample: ['Really?', 'Seriously?'] }
+];
+function buildGap() {
+  const wrap = document.getElementById('gapWrap');
+  wrap.innerHTML = GAP_ITEMS.map((g,i) => `
+    <div class="gap-item">
+      <div class="gap-text"><span class="who">— </span>${g.text}<br><span class="who">— </span>______</div>
+      <input class="drill-input" type="text" placeholder="Your reaction…">
+    </div>`).join('');
+}
+
+// ── EX 3: SPEED ROUND ────────────────────────────
+const FLASH_ITEMS = [
+  { situation: 'I failed my driving test.', sample: ['Oh no…', 'I can imagine.', "That's tough."] },
+  { situation: 'I finally finished my game.', sample: ['No way!', "That's awesome!", 'Congratulations!'] },
+  { situation: 'My dog just had puppies!', sample: ['No way!', "That's so exciting!", 'How many?'] },
+  { situation: 'I got stuck in traffic for two hours.', sample: ["That's rough.", 'I know the feeling.', 'Ugh, seriously?'] },
+  { situation: "I'm thinking about changing my career.", sample: ['That makes sense.', 'Tell me more.', "That's a big decision."] },
+  { situation: 'We won the match yesterday!', sample: ['No way, congrats!', "That's amazing!", 'Seriously? Well done!'] }
+];
+let flashIdx = 0;
+function renderFlash() {
+  document.getElementById('flashCount').textContent = `Card ${flashIdx+1} / ${FLASH_ITEMS.length}`;
+  document.getElementById('flashSituation').textContent = '"' + FLASH_ITEMS[flashIdx].situation + '"';
+}
+function flashNext() { flashIdx = (flashIdx + 1) % FLASH_ITEMS.length; renderFlash(); }
+
+// ── EX 4: REVERSE IT ────────────────────────────
+const REVERSE_PHRASES = ['That makes sense.', 'No way!', 'I can imagine.', 'Good point.', 'Tell me more.', 'I know the feeling.'];
+function buildReverse() {
+  const wrap = document.getElementById('reverseWrap');
+  wrap.innerHTML = REVERSE_PHRASES.map(p => `
+    <div class="reverse-item">
+      <div class="reverse-phrase">"${p}"</div>
+      <input type="text" placeholder="Situation 1…">
+      <input type="text" placeholder="Situation 2…">
+    </div>`).join('');
+}
+
+// ── EX 5: EXTEND IT ──────────────────────────────
+const EXTEND_ITEMS = [
+  "A friend tells you they're moving to another country.",
+  'Someone tells you their weekend was boring.',
+  'A classmate says they failed their driving test.',
+  'A friend says they started learning to cook.',
+  'Someone mentions they just adopted a cat.',
+  'A friend says they finally started their own business.'
+];
+function buildExtend() {
+  const wrap = document.getElementById('extendWrap');
+  wrap.innerHTML = EXTEND_ITEMS.map(s => `
+    <div class="extend-item">
+      <div class="extend-statement">"${s}"</div>
+      <textarea placeholder="React, then ask a follow-up question…"></textarea>
+    </div>`).join('');
+}
+
+// ── DIALOGUE CHOICE ─────────────────────────────
+function chooseDialogue(which) {
+  document.getElementById('dlg-a').classList.toggle('chosen', which==='a');
+  document.getElementById('dlg-b').classList.toggle('chosen', which==='b');
+  const res = document.getElementById('dlgResult');
+  res.classList.add('show');
+  if (which === 'a') {
+    res.textContent = 'Version A is grammatically fine — and completely dead. One word gives your partner nothing to respond to.';
+  } else {
+    res.textContent = 'Version B keeps going: a reaction, an answer, a small reason, and a question thrown back. That\'s the pattern behind every conversation that doesn\'t stall.';
+  }
+}
+
+// ── DRILL REVEAL ────────────────────────────────
+function toggleReveal(id) {
+  document.getElementById(id).classList.toggle('show');
+}
+
+// ── EXPANSION STEPPER ───────────────────────────
+let expandStep = 0;
+function nextExpandStep() {
+  const steps = document.querySelectorAll('.expand-step');
+  if (expandStep < steps.length - 1) {
+    expandStep++;
+    steps[expandStep].classList.add('show');
+    steps[expandStep].scrollIntoView({behavior:'smooth', block:'center'});
+  }
+  if (expandStep === steps.length - 1) {
+    document.getElementById('expandBtn').textContent = 'That\'s a full answer ✓';
+    document.getElementById('expandBtn').onclick = null;
+  }
+}
+
+// ── EXERCISE 1: LABEL THE PARTS ─────────────────
+const MATCH_SEGMENTS = [
+  { text: 'actually I do.', tag: 'answer' },
+  { text: 'Have you seen it too?', tag: 'ask' },
+  { text: 'Yeah,', tag: 'react' },
+  { text: "It really surprised me — I wasn't expecting that twist at all.", tag: 'explain' },
+  { text: 'I loved the ending.', tag: 'answer' },
+  { text: 'What about you?', tag: 'ask' },
+  { text: 'Oh, definitely!', tag: 'react' },
+  { text: "I wasn't sure at first, but after the second half I really enjoyed it.", tag: 'explain' }
+];
+let matchSelected = null;
+let matchSolved = 0;
+
+function buildMatch() {
+  const wrap = document.getElementById('matchSentence');
+  wrap.innerHTML = MATCH_SEGMENTS.map((s,i) =>
+    `<span class="match-seg" id="mseg-${i}" onclick="selectSegment(${i})">${s.text}</span>`
+  ).join('');
+  matchSelected = null; matchSolved = 0;
+  document.getElementById('matchResult').textContent = '';
+}
+
+function selectSegment(i) {
+  const el = document.getElementById('mseg-' + i);
+  if (el.classList.contains('correct')) return;
+  document.querySelectorAll('.match-seg').forEach(s => s.classList.remove('selected'));
+  el.classList.add('selected');
+  matchSelected = i;
+}
+
+function tagSegment(tag) {
+  if (matchSelected === null) return;
+  const i = matchSelected;
+  const el = document.getElementById('mseg-' + i);
+  if (MATCH_SEGMENTS[i].tag === tag) {
+    el.classList.remove('selected','wrong');
+    el.classList.add('correct');
+    matchSolved++;
+    matchSelected = null;
+    if (matchSolved === MATCH_SEGMENTS.length) {
+      document.getElementById('matchResult').textContent = '✓ All parts labelled correctly.';
+    }
+  } else {
+    el.classList.add('wrong');
+    setTimeout(() => el.classList.remove('wrong'), 300);
+  }
+}
+
+// ── EXERCISE 3: BUILD-CHECK TOGGLE ──────────────
+function toggleBuildCheck(btn) {
+  btn.classList.toggle('on');
+}
+
+// ── CULTURAL LENS: GUESS THE CULTURE ────────────
+const CULTURE_ITEMS = [
+  { situation: 'Big smile, constant nodding — "Oh, awesome! Tell me more!"', options: ['United States', 'Germany', 'Scandinavia'], correct: 'United States' },
+  { situation: 'A polite half-smile, a small nod, then a quiet "Right… how interesting."', options: ['France', 'Britain', 'Eastern Europe'], correct: 'Britain' },
+  { situation: 'Steady, direct eye contact and three specific follow-up questions about the details.', options: ['Germany', 'United States', 'France'], correct: 'Germany' },
+  { situation: 'Interrupts you mid-sentence to argue with your point — enthusiastically.', options: ['Scandinavia', 'Britain', 'France'], correct: 'France' },
+  { situation: 'Listens without a single interruption, then pauses for a few seconds before replying.', options: ['Scandinavia', 'United States', 'Eastern Europe'], correct: 'Scandinavia' },
+  { situation: 'A fairly serious face warms up — "No way! That happened to me too…"', options: ['Britain', 'Eastern Europe', 'Germany'], correct: 'Eastern Europe' }
+];
+function shuffleArr(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+let RENDERED_CULTURE_ITEMS = [];
+function buildCultureGuess() {
+  RENDERED_CULTURE_ITEMS = shuffleArr(CULTURE_ITEMS).map(it => ({ situation: it.situation, correct: it.correct, options: shuffleArr(it.options) }));
+  const wrap = document.getElementById('cultureGuessWrap');
+  wrap.innerHTML = RENDERED_CULTURE_ITEMS.map((it,i) => `
+    <div class="pick-item">
+      <div class="pick-situation">${it.situation}</div>
+      <div class="pick-options">
+        ${it.options.map((o,j) => `<button class="pick-opt" onclick="checkCultureGuess(${i},${j},this)">${o}</button>`).join('')}
+      </div>
+    </div>`).join('');
+}
+function checkCultureGuess(itemIdx, optIdx, btn) {
+  const item = RENDERED_CULTURE_ITEMS[itemIdx];
+  const group = btn.parentElement.querySelectorAll('.pick-opt');
+  if (item.options[optIdx] === item.correct) {
+    btn.classList.add('correct');
+    group.forEach(b => b.classList.add('disabled'));
+  } else {
+    btn.classList.add('wrong');
+    setTimeout(() => btn.classList.remove('wrong'), 400);
+  }
+}
+
+// ── INIT ─────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  buildReactions();
+  buildMatch();
+  buildPick();
+  buildGap();
+  renderFlash();
+  buildReverse();
+  buildExtend();
+  buildCultureGuess();
+});
+</script>
+</body>
+</html>
